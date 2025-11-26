@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>午夜博物馆：决战时刻 VR</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; user-select: none; }
+        #ui-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; display: flex; justify-content: center; align-items: center; z-index: 999;
+        }
+        #hud {
+            position: fixed; top: 20px; left: 20px;
+            color: #ffd700; font-family: 'Courier New', monospace; font-size: 24px; font-weight: bold;
+            text-shadow: 2px 2px 0 #000; pointer-events: none;
+        }
+        #game-over-msg {
+            display: none; background: rgba(0, 0, 0, 0.9); color: #ff4444;
+            padding: 40px; border: 4px solid #fff; text-align: center; font-family: sans-serif; pointer-events: auto;
+        }
+        button { padding: 15px 30px; font-size: 20px; cursor: pointer; background: #fff; border: none; font-weight: bold; margin-top: 20px;}
+        button:hover { background: #ccc; }
+        
+        #crosshair-hint {
+            position: fixed; bottom: 20px; width: 100%; text-align: center;
+            color: rgba(255,255,255,0.6); font-family: sans-serif; font-size: 16px; pointer-events: none;
+            background: rgba(0,0,0,0.5); padding: 10px; border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hud">🛡️ 守卫积分: <span id="score">0</span></div>
+    <div id="crosshair-hint">不要欣赏画作了！僵尸正在从正门突袭！<br>点击射击 | WASD 闪避</div>
+
+    <div id="ui-layer">
+        <div id="game-over-msg">
+            <h1>🏛️ 博物馆沦陷</h1>
+            <h2 id="final-score">最终得分: 0</h2>
+            <button onclick="location.reload()">重新挑战</button>
+        </div>
+    </div>
+
+    <a-scene background="color: #050505" fog="type: exponential; color: #0a0a0a; density: 0.04" cursor="rayOrigin: mouse">
+        
+        <a-assets>
+            <img id="floor-tex" src="https://cdn.aframe.io/a-painter/images/floor.jpg">
+            <img id="sky-tex" src="https://cdn.aframe.io/360-image-gallery-boilerplate/img/city.jpg"> 
+            <img id="art-1" src="https://placehold.co/400x600/553311/ffffff?text=Mona+Lisa&font=playfair-display">
+            <img id="art-2" src="https://placehold.co/400x600/223344/ffffff?text=Starry+Night&font=playfair-display">
+        </a-assets>
+
+        <a-sky color="#050505"></a-sky> <a-entity position="0 20 0">
+            <a-sphere radius="40" theta-length="90" material="side: back; color: #111; wireframe: true; opacity: 0.2"></a-sphere>
+            <a-sphere radius="39" theta-length="90" material="side: back; color: #000; opacity: 0.8"></a-sphere>
+        </a-entity>
+
+        <a-plane src="#floor-tex" rotation="-90 0 0" width="30" height="80" position="0 0 -20" repeat="6 16" color="#888" roughness="0.2" metalness="0.1"></a-plane>
+
+        <a-entity position="-12 0 -10">
+            <a-box position="-1 5 0" width="2" height="15" depth="60" color="#2a2a2a"></a-box>
+            <a-entity position="0.1 4 5" rotation="0 90 0">
+                <a-box width="3.2" height="4.2" depth="0.1" color="#c9a55c"></a-box> <a-image src="#art-1" width="3" height="4" position="0 0 0.06"></a-image>
+                <a-light type="spot" color="#fff" intensity="2" angle="30" position="0 5 4" target="a-image"></a-light>
+            </a-entity>
+            <a-entity position="0.1 4 -5" rotation="0 90 0">
+                <a-box width="3.2" height="4.2" depth="0.1" color="#c9a55c"></a-box>
+                <a-image src="#art-2" width="3" height="4" position="0 0 0.06"></a-image>
+            </a-entity>
+        </a-entity>
+
+        <a-entity position="12 0 -10">
+            <a-box position="1 5 0" width="2" height="15" depth="60" color="#2a2a2a"></a-box>
+            <a-entity position="-0.1 4 5" rotation="0 -90 0">
+                <a-box width="3.2" height="4.2" depth="0.1" color="#c9a55c"></a-box>
+                <a-image src="#art-2" width="3" height="4" position="0 0 0.06"></a-image>
+                <a-light type="spot" color="#fff" intensity="2" angle="30" position="0 5 4" target="a-image"></a-light>
+            </a-entity>
+             <a-entity position="-0.1 4 -5" rotation="0 -90 0">
+                <a-box width="3.2" height="4.2" depth="0.1" color="#c9a55c"></a-box>
+                <a-image src="#art-1" width="3" height="4" position="0 0 0.06"></a-image>
+            </a-entity>
+        </a-entity>
+
+        <a-entity position="-5 0 -5">
+            <a-cylinder radius="0.8" height="2" color="#111" material="roughness: 1"></a-cylinder> <a-box position="0 1 0" width="1.8" height="0.1" depth="1.8" color="#c9a55c"></a-box> <a-octahedron position="0 2.5 0" radius="0.5" color="#00ffff" 
+                          animation="property: rotation; to: 0 360 0; loop: true; dur: 5000"
+                          animation__bob="property: position; to: 0 2.8 0; dir: alternate; loop: true; dur: 2000"
+                          material="emissive: #00ffff; emissiveIntensity: 0.5; opacity: 0.8"></a-octahedron>
+            <a-box position="0 2 0" width="1.5" height="2" depth="1.5" material="color: #fff; opacity: 0.1; transparent: true" side="double"></a-box>
+        </a-entity>
+
+        <a-entity position="5 0 -15">
+            <a-cylinder radius="0.8" height="2" color="#111"></a-cylinder>
+            <a-box position="0 1 0" width="1.8" height="0.1" depth="1.8" color="#c9a55c"></a-box>
+            <a-cone position="0 2.2 0" radius-bottom="0.4" radius-top="0" height="1.5" color="#ff4444"
+                    animation="property: rotation; to: 0 -360 0; loop: true; dur: 8000"></a-cone>
+            <a-box position="0 2 0" width="1.5" height="2" depth="1.5" material="color: #fff; opacity: 0.1; transparent: true"></a-box>
+        </a-entity>
+
+        <a-entity position="0 0 -40">
+            <a-torus radius="4" radius-tubular="0.2" color="#800" arc="360" animation="property: rotation; to: 0 0 360; loop: true; dur: 3000"></a-torus>
+            <a-circle radius="3.8" color="#300" opacity="0.8"></a-circle>
+            <a-light type="point" color="#ff0000" intensity="4" distance="20"></a-light>
+        </a-entity>
+
+        <a-light type="ambient" color="#222"></a-light>
+        <a-light type="directional" color="#88aaff" intensity="0.5" position="0 20 10"></a-light>
+
+
+        <a-entity id="player" position="0 1.6 8" wasd-controls="acceleration: 30" look-controls>
+            <a-camera position="0 0 0">
+                <a-ring radius-inner="0.01" radius-outer="0.02" color="#00ff00" position="0 0 -1" opacity="0.8"></a-ring>
+                <a-cylinder id="weapon" position="0.3 -0.3 -0.5" rotation="90 0 0" radius="0.03" height="0.4" color="#444">
+                    <a-sphere position="0 0.2 0" radius="0.04" color="#00ff00" emissive="#00ff00" emissive-intensity="2"></a-sphere>
+                </a-cylinder>
+            </a-camera>
+        </a-entity>
+
+    </a-scene>
+
+    <script>
+        // 游戏逻辑 (与守门人版本一致，已压缩)
+        const scene = document.querySelector('a-scene');
+        const player = document.querySelector('#player');
+        const weapon = document.querySelector('#weapon');
+        const scoreEl = document.getElementById('score');
+        const gameOverMsg = document.getElementById('game-over-msg');
+        const finalScoreEl = document.getElementById('final-score');
+        
+        let score = 0; let isGameOver = false;
+        const zombieSpeed = 0.04; const bulletSpeed = 0.7; 
+
+        AFRAME.registerComponent('projectile', {
+            init: function() { this.lifeTime = 100; },
+            tick: function() {
+                if (isGameOver) return;
+                this.el.object3D.translateZ(-bulletSpeed);
+                this.lifeTime--;
+                if (this.lifeTime <= 0) { this.el.parentNode.removeChild(this.el); return; }
+                const bulletPos = new THREE.Vector3();
+                this.el.object3D.getWorldPosition(bulletPos);
+                document.querySelectorAll('.zombie-hitbox').forEach(zombie => {
+                    const zombiePos = new THREE.Vector3();
+                    zombie.object3D.getWorldPosition(zombiePos);
+                    if (bulletPos.distanceTo(zombiePos) < 1.2) { 
+                        killZombie(zombie.parentNode); destroyBullet(this.el);
+                    }
+                });
+            }
+        });
+
+        AFRAME.registerComponent('zombie-ai', {
+            init: function() { this.offset = Math.random() * 100; },
+            tick: function(time) {
+                if (isGameOver) return;
+                const cur = this.el.object3D.position; const plr = player.object3D.position;
+                this.el.object3D.lookAt(plr.x, 0.5, plr.z);
+                const dx = plr.x - cur.x; const dz = plr.z - cur.z; const dist = Math.sqrt(dx*dx + dz*dz);
+                if (dist > 0.5) { cur.x += (dx/dist)*zombieSpeed; cur.z += (dz/dist)*zombieSpeed; }
+                cur.y = Math.abs(Math.sin((time + this.offset)/150))*0.5;
+                if (dist < 1.0) endGame();
+            }
+        });
+
+        window.addEventListener('mousedown', function() {
+            if (isGameOver) return;
+            const bullet = document.createElement('a-sphere');
+            bullet.setAttribute('radius', '0.15'); bullet.setAttribute('color', '#00ff00');
+            bullet.setAttribute('emissive', '#00ff00'); bullet.setAttribute('emissive-intensity', '2');
+            const cam = document.querySelector('a-camera');
+            const pos = new THREE.Vector3(); cam.object3D.getWorldPosition(pos); pos.y -= 0.3; 
+            bullet.setAttribute('position', pos); bullet.object3D.rotation.copy(cam.object3D.rotation);
+            bullet.setAttribute('projectile', ''); scene.appendChild(bullet);
+            weapon.setAttribute('animation', 'property: position; to: 0.3 -0.3 -0.3; dur: 50; easing: easeOutQuad; dir: alternate; loop: 2');
+        });
+
+        function killZombie(el) { if(el.parentNode) { el.parentNode.removeChild(el); score++; scoreEl.innerText = score; }}
+        function destroyBullet(el) { if(el.parentNode) el.parentNode.removeChild(el); }
+        function endGame() { isGameOver = true; finalScoreEl.innerText = "最终得分: " + score; gameOverMsg.style.display = 'block'; }
+
+        function spawnZombie() {
+            if (isGameOver) return;
+            const zombie = document.createElement('a-entity');
+            const startX = (Math.random() - 0.5) * 8; 
+            zombie.setAttribute('position', `${startX} 0 -40`);
+            zombie.setAttribute('zombie-ai', '');
+            const visual = document.createElement('a-entity');
+            visual.setAttribute('class', 'zombie-hitbox');
+            // 僵尸外观
+            const body = document.createElement('a-box');
+            body.setAttribute('color', '#550000'); // 深红色
+            body.setAttribute('depth', '0.5'); body.setAttribute('width', '0.5'); body.setAttribute('height', '0.6');
+            visual.appendChild(body);
+            const eye1 = document.createElement('a-sphere');
+            eye1.setAttribute('color', '#ffff00'); eye1.setAttribute('radius', '0.15'); eye1.setAttribute('position', '-0.15 0.2 0.2');
+            visual.appendChild(eye1);
+            const eye2 = document.createElement('a-sphere');
+            eye2.setAttribute('color', '#ffff00'); eye2.setAttribute('radius', '0.15'); eye2.setAttribute('position', '0.15 0.2 0.2');
+            visual.appendChild(eye2);
+            zombie.appendChild(visual);
+            scene.appendChild(zombie);
+            setTimeout(spawnZombie, Math.max(500, 2500 - (score * 40)));
+        }
+        spawnZombie();
+    </script>
+</body>
+</html>
